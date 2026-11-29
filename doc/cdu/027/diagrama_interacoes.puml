@@ -1,0 +1,35 @@
+@startuml diagrama_interacoes
+title CDU-027 - Sair de turma
+
+skinparam maxMessageSize 200
+skinparam sequenceMessageAlign left
+autonumber
+
+actor Estudante
+boundary ":ModalSairTurma" as Tela
+control ":turmas.views" as Controle
+entity ":Turma" as Turma
+entity ":MembroDeTurma" as MembroDeTurma
+entity ":MembroDeCalendario" as MembroDeCalendario
+
+Estudante -> Tela : confirmar_saida()
+Tela -> Controle : sair_turma(turma)
+Controle -> MembroDeTurma : listar(turma)
+MembroDeTurma --> Controle : participantes
+
+alt único administrador com outros participantes
+    Controle --> Tela : erro
+    Tela --> Estudante : exibir_erro()
+else saída permitida
+    Controle -> MembroDeCalendario : remover(usuario, calendarios_da_turma)
+    Controle -> MembroDeTurma : remover(usuario, turma)
+
+    opt turma sem participantes
+        Controle -> Turma : excluir()
+    end
+
+    Controle --> Tela : sucesso
+    Tela --> Estudante : exibir_inicio()
+end
+
+@enduml

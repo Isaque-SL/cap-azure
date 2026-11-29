@@ -1,0 +1,120 @@
+:root {
+    --cor-de-fundo-1: #FFFFFF;
+    --cor-de-fundo-2: #F6F6F6;
+    --cor-de-fundo-3: #E6E6E6;
+    --cor-de-fundo-4: #B6B6B6;
+
+    --cor-de-fonte-1: #000000;
+    --cor-de-fonte-2: #717070;
+
+    --cor-borda: var(--cor-de-fundo-3);
+    --raio: 8px;
+    --raio-modal: 10px;
+    --sombra-modal: 0 20px 60px rgba(0, 0, 0, 0.25);
+    /* Cor de ação fora de páginas com paleta (ex.: agenda). */
+    --cor-destaque: #2383E2;
+
+    /* Escala de fontes do projeto: use sempre um destes tamanhos. */
+    --fonte-2xs: 10px;   /* horários da grade */
+    --fonte-xs: 11px;    /* rótulos pequenos */
+    --fonte-sm: 12px;    /* legendas, etiquetas, erros */
+    --fonte-md: 13px;    /* texto secundário, botões compactos */
+    --fonte-base: 14px;  /* texto, campos e botões */
+    --fonte-lg: 16px;    /* subtítulos de seção */
+    --fonte-xl: 18px;    /* títulos de modal e de seção */
+    --fonte-2xl: 22px;   /* títulos de página */
+    --fonte-3xl: 26px;   /* título do banner e da tela de login */
+}
+/* Hover neutro no estilo do Notion. */
+:root {
+    --cor-hover: rgba(55, 53, 47, 0.08);
+    --cor-pressionado: rgba(55, 53, 47, 0.16);
+}
+[class*="paleta-"] {
+    --cor-suave: var(--cor-hover);
+}
+/*
+Paleta original (para reverter): clara / media / escura
+    1: #FF6366 / #D61212 / #A60000
+    2: #FFBC82 / #F28C33 / #BD6E28
+    3: #77EF72 / #10B70A / #1E681C
+    4: #6B97FF / #1D61FF / #0033A9
+    5: #7eecff / #5DE7FF / #25A6BC
+    6: #B58AF2 / #8545D6 / #5100A8
+    7: #EC8DFF / #D820FD / #9B1AB5
+*/
+/*
+Paleta anterior (para reverter): clara / media / escura
+    1: #FFA098 / #E9504D / #9B0F1B
+    2: #FFBC82 / #EA7E28 / #B05E1C
+    3: #95D891 / #35B535 / #07620B
+    4: #7EA9FE / #4B85FE / #204FB5
+    5: #7eecff / #22C4E0 / #12879B
+    6: #C9ACFF / #A06AEC / #6331A0
+    7: #EC8DFF / #DA2EFC / #A021BA
+*/
+/*
+Paleta antes da troca para as cores do Notion Calendar (para reverter):
+clara / media / escura / gradiente
+    1: #FA8B83 / #E9504D / #9B0F1B / #950E4F
+    2: #FAAB6C / #EA7E28 / #B05E1C / #B75549
+    3: #7ECE7A / #35B535 / #07620B / #015F4A
+    4: #709FFE / #4B85FE / #204FB5 / #583FAF
+    5: #6AE1F6 / #22C4E0 / #12879B / #3D7FAD
+    6: #BD9AFA / #A06AEC / #6331A0 / #7E2284
+    7: #E778FF / #DA2EFC / #A021BA / #793ADD
+*/
+/*
+Paletas inspiradas nas cores de eventos do Notion Calendar.
+--paleta-viva: marcas pequenas (círculos do menu, faixa lateral dos eventos).
+A paleta 5 deixou de ser ciano e virou amarelo, que o Notion usa.
+*/
+.paleta-1 { /* Vermelho */
+    --paleta-viva: #FF3838;
+    --paleta-clara: #F6B2AF;
+    --paleta-media: #E8534F;
+    --paleta-escura: #A12C29;
+    --paleta-fim: #C2364F;
+}
+.paleta-2 { /* Laranja */
+    --paleta-viva: #FF7A00;
+    --paleta-clara: #F8C29A;
+    --paleta-media: #F0802B;
+    --paleta-escura: #A9561A;
+    --paleta-fim: #D9532E;
+}
+.paleta-3 { /* Verde */
+    --paleta-viva: #00C25A;
+    --paleta-clara: #9DDBB9;
+    --paleta-media: #2FA86B;
+    --paleta-escura: #1C6B43;
+    --paleta-fim: #1F8A7A;
+}
+.paleta-4 { /* Azul */
+    --paleta-viva: #0A7CFF;
+    --paleta-clara: #9CC7F2;
+    --paleta-media: #2383E2;
+    --paleta-escura: #17589A;
+    --paleta-fim: #2F5FD0;
+}
+.paleta-5 { /* Amarelo */
+    --paleta-viva: #FFBB00;
+    --paleta-clara: #F5DC8E;
+    --paleta-media: #E3A90F;
+    --paleta-escura: #8A6508;
+    --paleta-fim: #D98A10;
+}
+.paleta-6 { /* Roxo */
+    --paleta-viva: #8A3FFC;
+    --paleta-clara: #CDB6F0;
+    --paleta-media: #8E5CD9;
+    --paleta-escura: #5A3394;
+    --paleta-fim: #6A45C9;
+}
+.paleta-7 { /* Rosa */
+    --paleta-viva: #FF2E93;
+    --paleta-clara: #F2B0D3;
+    --paleta-media: #DE4F9A;
+    --paleta-escura: #9A2A64;
+    --paleta-fim: #C9407A;
+}

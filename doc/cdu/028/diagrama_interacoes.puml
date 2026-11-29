@@ -1,0 +1,44 @@
+@startuml diagrama_interacoes
+title CDU-028 - Atualizar suas preferências de turma
+
+skinparam maxMessageSize 200
+skinparam sequenceMessageAlign left
+autonumber
+
+actor Estudante
+boundary ":AbaCalendarios" as Tela
+control ":turmas.views" as Controle
+entity ":Calendario" as Calendario
+entity ":MembroDeTurma" as MembroDeTurma
+entity ":MembroDeCalendario" as MembroDeCalendario
+
+alt estudante sai de um calendário
+    Estudante -> Tela : confirmar_saida(calendario)
+    Tela -> Controle : sair_calendario_turma(turma, calendario)
+    Controle -> MembroDeTurma : eh_admin(usuario, turma)
+    MembroDeTurma --> Controle : eh_admin
+
+    alt estudante é administrador da turma
+        Controle --> Tela : erro
+        Tela --> Estudante : exibir_erro()
+    else estudante é participante comum
+        Controle -> MembroDeCalendario : remover(usuario, calendario)
+        Controle -> MembroDeCalendario : existe_participante(calendario)
+        MembroDeCalendario --> Controle : existe
+
+        opt calendário sem participantes
+            Controle -> Calendario : excluir()
+        end
+
+        Controle --> Estudante : redireciona para a turma
+    end
+else estudante entra em um calendário
+    Estudante -> Tela : entrar(calendario)
+    Tela -> Controle : entrar_calendario_turma(turma, calendario)
+    Controle -> MembroDeTurma : obter(usuario, turma)
+    MembroDeTurma --> Controle : membro
+    Controle -> MembroDeCalendario : criar(usuario, calendario)
+    Controle --> Estudante : redireciona para a turma
+end
+
+@enduml

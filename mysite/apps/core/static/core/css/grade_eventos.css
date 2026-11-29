@@ -1,0 +1,429 @@
+.calendario-geral {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.ferramentas-navegacao {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    margin-bottom: 10px;
+
+    .ferramentas-navegacao__periodo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+    }
+
+    .mes-em-foco {
+        font-size: var(--fonte-xl, 18px);
+        font-weight: 600;
+        letter-spacing: -.01em;
+        white-space: nowrap;
+    }
+
+    /* "Hoje" e as setas: botões discretos com contorno, no estilo do Google Agenda. */
+    .voltar-para-hoje {
+        display: inline-flex;
+        align-items: center;
+        height: 34px;
+        padding: 0 14px;
+        border: 1px solid var(--cor-borda);
+        border-radius: var(--raio);
+        background-color: var(--cor-de-fundo-1);
+        color: var(--cor-de-fonte-1);
+        font-size: var(--fonte-base, 14px);
+        font-weight: 500;
+        transition: background-color .15s;
+    }
+    .voltar-para-hoje:hover {
+        background-color: var(--cor-hover);
+    }
+    .voltar-para-hoje:active {
+        background-color: var(--cor-pressionado);
+    }
+
+    /* Mês em foco clicável: abre o seletor de data nativo do navegador. */
+    .seletor-data {
+        position: relative;
+    }
+    .seletor-data__botao {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: 4px 6px 4px 10px;
+        border: 0;
+        border-radius: var(--raio);
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+        transition: background-color .15s;
+    }
+    /*
+     * Ícones de fonte (Material Symbols) têm folga própria dentro da caixa da letra e herdam a
+     * altura de linha do texto, o que os empurra para baixo. Caixa fixa e centralizada resolve.
+     */
+    .seletor-data__botao .mes-em-foco {
+        line-height: 24px;
+    }
+    .seletor-data__botao .material-symbols-outlined {
+        display: grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        font-size: 24px;
+        line-height: 1;
+        overflow: hidden;
+        color: var(--cor-de-fonte-2);
+    }
+    .seletor-data__botao:hover {
+        background-color: var(--cor-hover);
+    }
+    .seletor-data__botao:active {
+        background-color: var(--cor-pressionado);
+    }
+    .seletor-data__botao:focus-visible {
+        outline: 2px solid var(--paleta-viva);
+        outline-offset: 2px;
+    }
+    /* O campo existe só para o navegador ancorar o seletor embaixo do botão. */
+    .seletor-data__campo {
+        position: absolute;
+        left: 0;
+        top: 100%;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        border: 0;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .navegacao-semana {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+    }
+    .icone-semana-anterior,
+    .icone-proxima-semana {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        color: var(--cor-de-fonte-2);
+        transition: background-color .15s, color .15s;
+    }
+    .icone-semana-anterior .material-symbols-outlined,
+    .icone-proxima-semana .material-symbols-outlined {
+        font-size: 24px;
+    }
+    .icone-semana-anterior:hover,
+    .icone-proxima-semana:hover {
+        background-color: var(--cor-hover);
+        color: var(--cor-de-fonte-1);
+    }
+    .icone-semana-anterior:active,
+    .icone-proxima-semana:active {
+        background-color: var(--cor-pressionado);
+    }
+
+    .botao-criar-evento {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        height: 36px;
+        padding: 0 16px;
+        border: 0;
+        border-radius: var(--raio);
+        background-color: var(--paleta-viva);
+        color: #fff;
+        font: inherit;
+        font-size: var(--fonte-base, 14px);
+        font-weight: 600;
+        line-height: 1.2;
+        white-space: nowrap;
+        cursor: pointer;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, .2);
+        transition: filter .15s, box-shadow .15s, transform .1s;
+    }
+    .botao-criar-evento:hover {
+        filter: brightness(0.92);
+    }
+    .botao-criar-evento:active {
+        transform: translateY(1px);
+        box-shadow: none;
+    }
+
+    .voltar-para-hoje:focus-visible,
+    .icone-semana-anterior:focus-visible,
+    .icone-proxima-semana:focus-visible,
+    .botao-criar-evento:focus-visible {
+        outline: 2px solid var(--paleta-viva);
+        outline-offset: 2px;
+    }
+}
+
+.scroll-container {
+    /* Fundo dos cabeçalhos fixos: igual ao fundo por trás da grade. */
+    --fundo-grade: var(--cor-de-fundo-1);
+    --linha-grade: #EAEAEA;
+
+    min-height: 0;
+    overflow: auto;
+    width: 100%;
+    flex: 1 1 auto;
+    overscroll-behavior: contain;
+    /* Mantém cabeçalhos fixos e eventos dentro da grade, abaixo dos modais. */
+    isolation: isolate;
+}
+
+.calendario-geral-2 {
+    --width-coluna-1: 40px;
+    --height-fileira-1: 30px;
+    --height-horario: 15px;
+
+    font-size: var(--fonte-sm, 12px);
+
+    /* Largura dos dias e altura das 24h. Telas menores trocam esses valores (fim do arquivo). */
+    --largura-dias: max(1200px, calc(100% - var(--width-coluna-1)));
+    --altura-dia: 2000px;
+
+    /*
+     * O tamanho da grade é declarado no próprio elemento (não só nas trilhas): sem isso a caixa
+     * fica menor que o conteúdo e o cabeçalho de datas e a coluna de horários deixam de ficar fixos
+     * ao rolar até o fim.
+     */
+    width: calc(var(--width-coluna-1) + var(--largura-dias));
+    min-height: max(calc(var(--height-fileira-1) + var(--altura-dia)), 100%);
+
+    display: grid;
+    grid-template-columns: var(--width-coluna-1) 1fr;
+    grid-template-rows: var(--height-fileira-1) 1fr;
+    grid-template-areas: 
+    '.        datas'
+    'horarios grade';
+
+    .datas {grid-area: datas}
+    .horarios {grid-area: horarios}
+    .grade-eventos {grid-area: grade}
+
+    /* Datas e horários ficam fixos enquanto a grade rola. */
+    > div:first-child {
+        position: sticky;
+        top: 0;
+        left: 0;
+        z-index: 31;
+        background-color: var(--fundo-grade);
+    }
+    .datas {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        background-color: var(--fundo-grade);
+        border-bottom: 1px solid var(--linha-grade);
+        color: var(--cor-de-fonte-2);
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: .03em;
+
+        * {
+            flex: 1;
+            text-align: center;
+        }
+    }
+    .horarios {
+        position: sticky;
+        left: 0;
+        z-index: 30;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: center;
+        background-color: var(--fundo-grade);
+        color: var(--cor-de-fonte-2);
+        font-size: var(--fonte-2xs, 10px);
+
+        * {
+            height: var(--height-horario);
+            line-height: var(--height-horario);
+        }
+    }
+    .grade-eventos {
+        position: relative
+    }
+    .colunas-datas {
+        display: flex;
+        position: absolute;
+        inset: 0;
+
+        * {
+            flex: 1;
+            padding: calc(var(--height-horario) / 2) 0;
+            border-left: 1px solid var(--linha-grade);
+        }
+    }
+    .linhas-horizontais {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+
+        .container-linha-horizontal {
+            height: var(--height-horario);
+            display: flex;
+            align-items: center;
+        }
+        .linha-horizontal {
+            width: 100%;
+            height: 1px;
+            border-top: 1px solid var(--linha-grade)
+        }
+    }
+    .eventos-calendario {
+        position: absolute;
+        inset: 0;
+        z-index: 10;
+        pointer-events: none;
+    }
+    .evento-calendario {
+        padding: 1.5px 0;
+        position: absolute;
+        text-decoration: none;
+        pointer-events: auto;
+        top: 0;
+        left: 0;
+        height: 0;
+    }
+    /* Estilo de eventos do Notion: fundo claro derivado da cor, texto escuro e faixa lateral. */
+    .conteudo-evento {
+        height: 100%;
+        width: 100%;
+        padding: 6px 8px 6px 7px;
+        background-color: color-mix(in srgb, var(--paleta-media) 16%, #fff);
+        border-left: 3px solid var(--paleta-viva, var(--paleta-media));
+        border-radius: 4px;
+        color: color-mix(in srgb, var(--paleta-escura) 70%, #000);
+        overflow: hidden;
+        font-size: var(--fonte-xs, 11px);
+        transition: background-color .1s;
+    }
+    .conteudo-evento:hover {
+        background-color: color-mix(in srgb, var(--paleta-media) 26%, #fff);
+    }
+    .evento-titulo {
+        font-weight: 600;
+        margin-bottom: 3px;
+    }
+    .evento-horario {
+        font-size: var(--fonte-2xs, 10px);
+        opacity: .7;
+    }
+
+    /* Destaque temporário do evento recém-criado. */
+    .evento-calendario--destacado {
+        z-index: 20;
+    }
+    .evento-calendario--destacado .conteudo-evento {
+        animation: destaque-evento 1.2s ease-in-out 3;
+    }
+}
+
+@media (max-width: 600px) {
+    .ferramentas-navegacao .ferramentas-navegacao__periodo {
+        flex-wrap: wrap;
+    }
+
+    .ferramentas-navegacao .botao-criar-evento {
+        margin-left: auto;
+    }
+}
+
+@keyframes destaque-evento {
+    0%, 100% {
+        box-shadow: 0 0 0 0 transparent;
+    }
+    50% {
+        background-color: color-mix(in srgb, var(--paleta-media) 45%, #fff);
+        box-shadow: 0 0 0 3px var(--paleta-media), 0 4px 14px rgba(0, 0, 0, .25);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .evento-calendario--destacado .conteudo-evento {
+        animation: none;
+        box-shadow: 0 0 0 3px var(--paleta-media);
+    }
+}
+
+/* Eventos ocultos pelo menu lateral somem e voltam de forma gradual (a caixa de seleção alterna isso sem recarregar). */
+.calendario-geral-2 .evento-calendario {
+    transition: opacity .28s ease, visibility 0s;
+}
+.calendario-geral-2 .evento-calendario .conteudo-evento {
+    transition: background-color .1s, transform .28s cubic-bezier(.2, .8, .3, 1);
+}
+.calendario-geral-2 .evento-calendario.evento-calendario--oculto {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    /* A visibilidade só muda ao fim do fade-out. */
+    transition: opacity .22s ease, visibility 0s linear .22s;
+}
+.calendario-geral-2 .evento-calendario.evento-calendario--oculto .conteudo-evento {
+    transform: scale(.94);
+}
+@media (prefers-reduced-motion: reduce) {
+    .calendario-geral-2 .evento-calendario,
+    .calendario-geral-2 .evento-calendario.evento-calendario--oculto,
+    .calendario-geral-2 .evento-calendario .conteudo-evento {
+        transition: none;
+    }
+}
+
+/*
+ * Telas menores: em vez de espremer 7 dias, a grade mostra menos dias por vez (4 no tablet,
+ * 3 no celular) e o restante da semana fica a uma rolagem horizontal de distância.
+ */
+@media (max-width: 900px) {
+    .calendario-geral-2 {
+        --largura-dias: calc((100% - var(--width-coluna-1)) * 7 / 4);
+        --altura-dia: 1600px;
+    }
+}
+@media (max-width: 600px) {
+    .calendario-geral-2 {
+        --width-coluna-1: 36px;
+        --largura-dias: calc((100% - var(--width-coluna-1)) * 7 / 3);
+
+        .datas {
+            letter-spacing: 0;
+        }
+        .conteudo-evento {
+            padding: 4px 5px 4px 5px;
+            border-left-width: 2px;
+        }
+    }
+    .ferramentas-navegacao {
+        gap: 8px;
+
+        .ferramentas-navegacao__periodo {
+            gap: 4px;
+        }
+        .mes-em-foco {
+            font-size: var(--fonte-lg, 16px);
+        }
+        .voltar-para-hoje {
+            padding: 0 10px;
+        }
+    }
+}

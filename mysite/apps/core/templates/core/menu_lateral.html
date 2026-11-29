@@ -1,0 +1,115 @@
+{% load static %}
+
+{% with nome_pagina=request.resolver_match.url_name %}
+<div class="menu-lateral">
+
+    <!------------------------------ TRILHO ------------------------------>
+    <nav class="trilho" aria-label="Navegação principal">
+        <button type="button" class="trilho__botao trilho__alternar" data-alternar-menu title="Recolher menu" aria-label="Recolher menu" aria-expanded="true">
+            <span class="material-symbols-outlined">left_panel_close</span>
+        </button>
+        <a href="{% url 'inicio' %}" class="trilho__botao {% if nome_pagina == 'inicio' %}ativo{% endif %}" title="Agenda" aria-label="Agenda">
+            <span class="material-symbols-outlined">calendar_month</span>
+        </a>
+        <a href="{% url 'perfil' %}" class="trilho__botao {% if nome_pagina == 'perfil' %}ativo{% endif %}" title="Seu perfil" aria-label="Seu perfil">
+            <span class="material-symbols-outlined">account_circle</span>
+        </a>
+
+        <hr class="trilho__divisor">
+
+        <ul class="trilho__turmas">
+            {% for turma in turmas %}
+                <li>
+                    <a
+                        href="{% url 'turma' turma.id %}"
+                        class="trilho__turma paleta-{{ turma.paleta }}{% if turma_ativa_menu_id == turma.id %} ativo{% endif %}"
+                        title="{{ turma.nome }}"
+                        aria-label="Turma {{ turma.nome }}"
+                        {% if turma_ativa_menu_id == turma.id %}aria-current="page"{% endif %}
+                    >{{ turma.sigla }}</a>
+                </li>
+            {% endfor %}
+        </ul>
+
+        <a href="{% url 'criar_turma' %}" class="trilho__botao" data-rotulo="Criar turma" aria-label="Criar turma">
+            <span class="material-symbols-outlined">add</span>
+        </a>
+        <a href="#" class="trilho__botao" data-abrir-modal="modal-entrar-turma" data-rotulo="Entrar em turma com código" aria-label="Entrar em turma com código">
+            <span class="material-symbols-outlined">group_add</span>
+        </a>
+
+        <a href="{% url 'logout' %}" class="trilho__botao trilho__sair" title="Sair" aria-label="Sair">
+            <span class="material-symbols-outlined">logout</span>
+        </a>
+    </nav>
+
+    <!------------------------------ PAINEL ------------------------------>
+    <div class="menu-lateral__painel">
+        <a href="{% url 'inicio' %}" class="menu-lateral__logo">
+            <img src="{% static 'core/logos/logo5.svg' %}" alt="CAP" class="logo">
+        </a>
+
+        {# Painel completo só na agenda; nas demais páginas mostra o que é relevante ao contexto. #}
+        {% if not turma_ativa_menu_id %}
+        <section class="painel-pessoal">
+            <h2 class="menu-lateral__secao">
+                Meus calendários
+                <a href="{% url 'criar_calendario' %}" class="menu-lateral__acao-secao" title="Criar calendário" aria-label="Criar calendário">
+                    <span class="material-symbols-outlined">add</span>
+                </a>
+            </h2>
+            <ul>
+                {% for calendario in calendarios_sem_turma %}
+                    <li>
+                        <a href="{% url 'calendario' calendario.id %}">
+                            <div class="item-menu calendario paleta-{{ calendario.paleta }} {% if nome_pagina == 'calendario' and calendario.id == request.resolver_match.kwargs.id %}ativo{% endif %}" data-id-calendario="{{ calendario.id }}">
+                                <button type="button" class="botao-menu caixa {% if calendario.botao_menu_preenchido %}preenchida{% endif %}" aria-label="Mostrar ou ocultar os eventos do calendário"></button>
+                                <p class="texto-menu">{{ calendario.nome }}</p>
+                            </div>
+                        </a>
+                    </li>
+                {% empty %}
+                    <li class="menu-lateral__vazio">Nenhum calendário pessoal.</li>
+                {% endfor %}
+            </ul>
+        </section>
+        {% endif %}
+
+        <section class="painel-turmas">
+            <h2 class="menu-lateral__secao">
+                Turmas
+                <a href="{% url 'criar_turma' %}" class="menu-lateral__acao-secao" title="Criar turma" aria-label="Criar turma">
+                    <span class="material-symbols-outlined">add</span>
+                </a>
+            </h2>
+            {% for turma in turmas %}
+                {% if not turma_ativa_menu_id or turma_ativa_menu_id == turma.id %}
+                <div class="painel-turma paleta-{{ turma.paleta }}">
+                    <a href="{% url 'turma' turma.id %}">
+                        <div class="item-menu turma painel-turma__titulo {% if nome_pagina == 'turma' and turma_ativa_menu_id == turma.id %}ativo{% endif %}" data-id-turma="{{ turma.id }}" title="{{ turma.nome }}">
+                            <button type="button" class="botao-menu caixa caixa--sigla {% if turma.botao_menu_preenchido %}preenchida{% endif %}" aria-label="Mostrar ou ocultar os eventos da turma">{{ turma.sigla }}</button>
+                            <p class="texto-menu">{{ turma.nome }}</p>
+                        </div>
+                    </a>
+                    <ul class="painel-turma__calendarios">
+                        {% for calendario in turma.calendarios %}
+                            <li>
+                                <a href="{% url 'calendario' calendario.id %}">
+                                    <div class="item-menu calendario {% if nome_pagina == 'calendario' and calendario.id == request.resolver_match.kwargs.id %}ativo{% endif %}" data-id-calendario="{{ calendario.id }}">
+                                        <button type="button" class="botao-menu caixa {% if calendario.botao_menu_preenchido %}preenchida{% endif %}" aria-label="Mostrar ou ocultar os eventos do calendário"></button>
+                                        <p class="texto-menu">{{ calendario.nome }}</p>
+                                    </div>
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            {% empty %}
+                <p class="menu-lateral__vazio">Você ainda não está em nenhuma turma.</p>
+            {% endfor %}
+        </section>
+    </div>
+
+</div>
+{% endwith %}

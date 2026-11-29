@@ -1,0 +1,37 @@
+@startuml diagrama_interacoes
+title CDU-025 - Alterar permissão de participante de turma
+
+skinparam maxMessageSize 200
+skinparam sequenceMessageAlign left
+autonumber
+
+actor Administrador
+boundary ":PainelMembros" as Tela
+control ":turmas.views" as Controle
+entity ":MembroDeTurma" as MembroDeTurma
+entity ":MembroDeCalendario" as MembroDeCalendario
+
+Administrador -> Tela : abrir_menu(participante)
+Tela --> Administrador : exibir_acoes()
+Administrador -> Tela : selecionar_acao(promover ou remover)
+Tela --> Administrador : exibir_confirmacao(aviso)
+
+alt Administrador confirma
+    Administrador -> Tela : confirmar()
+    Tela -> Controle : alterar_permissao(participante, eh_admin)
+    Controle -> MembroDeTurma : verificar_admin(usuario, turma)
+    MembroDeTurma --> Controle : eh_admin
+    Controle -> MembroDeTurma : atualizar(participante, eh_admin)
+
+    loop para cada calendário da turma
+        Controle -> MembroDeCalendario : atualizar(participante, eh_admin)
+    end
+
+    Controle --> Tela : sucesso
+    Tela --> Administrador : exibir_membros()
+else Administrador cancela
+    Administrador -> Tela : cancelar()
+    Tela --> Administrador : fechar_confirmacao()
+end
+
+@enduml

@@ -1,0 +1,51 @@
+@startuml diagrama_classes_projeto
+title CDU-026 - Classes de projeto
+
+skinparam classAttributeIconSize 0
+hide empty members
+
+class "modal_entrar_turma.html\nmodal_entrar_turma.js" as Tela <<boundary>>
+
+class "turmas.views" as Views <<control>> {
+    +buscar_turma(request)
+    +entrar_turma(request)
+    -buscar_turma_por_codigo(request)
+}
+
+class Turma <<entity>> {
+    {field} +nome: CharField(100)
+    {field} +descricao: CharField(500)
+    {field} +codigo: CharField(6)
+}
+
+class MembroDeTurma <<entity>> {
+    {field} +eh_admin: BooleanField
+    {field} +numero_paleta: PositiveIntegerField
+}
+
+class Usuario <<entity>> {
+    +paleta_menos_usada(): int
+}
+
+class Calendario <<entity>> {
+    {field} +nome: CharField(100)
+}
+
+class MembroDeCalendario <<entity>> {
+    {field} +eh_admin: BooleanField
+    {field} +numero_paleta: PositiveIntegerField
+}
+
+Tela ..> Views : buscar_turma()\nentrar_turma()
+Views ..> Turma : filter(codigo)
+Views ..> MembroDeTurma : exists()\nget_or_create()
+Views ..> MembroDeCalendario : get_or_create()
+Views ..> Usuario : paleta_menos_usada()
+
+Turma "1" -- "0..*" MembroDeTurma
+Usuario "1" -- "0..*" MembroDeTurma
+Turma "0..1" -- "0..*" Calendario : calendarios
+Calendario "1" -- "0..*" MembroDeCalendario
+Usuario "1" -- "0..*" MembroDeCalendario
+
+@enduml

@@ -1,0 +1,105 @@
+.formulario-calendario {
+    width: min(100%, 640px);
+    margin: 32px auto;
+    padding: 28px;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-modal);
+    background: var(--cor-de-fundo-1);
+}
+
+.formulario-calendario h1 {
+    margin-bottom: 8px;
+}
+
+.formulario-calendario__descricao {
+    margin-bottom: 24px;
+    color: var(--cor-de-fonte-2);
+    line-height: 1.5;
+}
+
+.formulario-calendario__campo {
+    margin-bottom: 18px;
+}
+
+.formulario-calendario__campo label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.formulario-calendario__campo input,
+.formulario-calendario__campo textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio);
+    color: var(--cor-de-fonte-1);
+    font: inherit;
+}
+
+.formulario-calendario__campo textarea {
+    resize: vertical;
+}
+
+.formulario-calendario__campo input:focus,
+.formulario-calendario__campo textarea:focus {
+    border-color: var(--paleta-escura, #333);
+    outline: 2px solid var(--cor-suave, rgba(0, 0, 0, 0.1));
+}
+
+.formulario-calendario__erros {
+    margin-top: 6px;
+    color: #991b1b;
+}
+
+.formulario-calendario__acoes {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.formulario-calendario__acoes a,
+.formulario-calendario__acoes button {
+    padding: 10px 14px;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio);
+    background: var(--cor-de-fundo-1);
+    color: var(--cor-de-fonte-1);
+    font: inherit;
+    cursor: pointer;
+}
+
+.formulario-calendario__acoes button {
+    border-color: var(--paleta-escura, #333);
+    background: var(--paleta-escura, #333);
+    color: #fff;
+    font-weight: 600;
+}
+
+.formulario-calendario__mensagem {
+    margin: 12px 0;
+    padding: 10px 12px;
+    border-radius: var(--raio);
+}
+
+.formulario-calendario__mensagem--success {
+    background: #ecfdf5;
+    color: #065f46;
+}
+
+@media (max-width: 480px) {
+    .formulario-calendario {
+        margin: 12px auto;
+        padding: 20px;
+    }
+
+    .formulario-calendario__acoes {
+        flex-direction: column-reverse;
+    }
+
+    .formulario-calendario__acoes a,
+    .formulario-calendario__acoes button {
+        text-align: center;
+    }
+}

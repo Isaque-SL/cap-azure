@@ -1,0 +1,84 @@
+<div class="calendario-geral" {% if grade_eventos.respeita_ocultos %}data-respeita-ocultos{% endif %}>
+    <div class="ferramentas-navegacao">
+        <div class="ferramentas-navegacao__periodo">
+            <a href="{% url 'voltar_para_hoje' %}" class="voltar-para-hoje">Hoje</a>
+            <div class="navegacao-semana" role="group" aria-label="Navegar entre semanas">
+                <a href="{% url 'semana_anterior' %}" class="icone-semana-anterior" title="Semana anterior" aria-label="Semana anterior">
+                    <span class="material-symbols-outlined">chevron_left</span>
+                </a>
+                <a href="{% url 'proxima_semana' %}" class="icone-proxima-semana" title="Próxima semana" aria-label="Próxima semana">
+                    <span class="material-symbols-outlined">chevron_right</span>
+                </a>
+            </div>
+            <div class="seletor-data">
+                <button type="button" class="seletor-data__botao" aria-label="Escolher uma data" title="Escolher uma data">
+                    <h2 class="mes-em-foco">{{ grade_eventos.mes }} {{ grade_eventos.ano }}</h2>
+                    <span class="material-symbols-outlined">expand_more</span>
+                </button>
+                <input type="date" class="seletor-data__campo" tabindex="-1" aria-hidden="true"
+                    value="{{ grade_eventos.dia_em_foco|date:'Y-m-d' }}"
+                    data-url="{% url 'ir_para_data' %}">
+            </div>
+        </div>
+        <button type="button" class="botao-criar-evento">Criar evento</button>
+    </div>
+
+    <div class="scroll-container">
+        <div class="calendario-geral-2">
+            <div></div>
+    
+            <div class="datas">
+                {% for data in grade_eventos.datas %}
+                    <p>{{ data.nome }}</p>
+                {% endfor %}
+            </div>
+    
+            <div class="horarios">
+                {% for horario in grade_eventos.horarios %}
+                    <div>{{ horario }}</div>
+                {% endfor %}
+                <span></span>
+            </div>
+    
+            <div class="grade-eventos">
+                <div class="colunas-datas">
+                    {% for data in grade_eventos.datas %}
+                        <div data-data="{{ data.isoformat }}"></div>
+                    {% endfor %}
+                </div>
+    
+                <div class="linhas-horizontais">
+                    {% for horario in grade_eventos.horarios %}
+                        <div class="container-linha-horizontal">
+                            <div class="linha-horizontal"></div>
+                        </div>
+                    {% endfor %}
+                    <span class="container-linha-horizontal"></span>
+                </div>
+
+                {% for evento in grade_eventos.eventos %}
+                    <div role="button" tabindex="0" data-evento-id="{{ evento.id }}"
+                        class="evento-calendario paleta-{{ evento.paleta }}{% if evento.oculto %} evento-calendario--oculto{% endif %}"
+                        data-calendario-id="{{ evento.calendario_id }}"
+                        data-turma-id="{{ evento.turma_id|default_if_none:'' }}"
+                        data-calendario-oculto="{{ evento.calendario_oculto|yesno:'1,0' }}"
+                        data-turma-oculta="{{ evento.turma_oculta|yesno:'1,0' }}"
+                        data-data="{{ evento.inicio|date:'Y-m-d' }}"
+                        data-inicio="{{ evento.inicio|date:'H:i' }}"
+                        data-fim="{{ evento.fim|date:'H:i' }}"
+                        aria-label="Visualizar evento {{ evento.nome }}">
+                        <div class="conteudo-evento">
+                            <div class="evento-titulo">{{ evento.nome }}</div>
+                            <div class="evento-horario">
+                                {{ evento.inicio|date:'H:i' }} - {{ evento.fim|date:'H:i' }}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    {% include 'eventos/modal_criar_evento.html' %}
+    {% include 'eventos/modal_detalhes_evento.html' %}
+</div>

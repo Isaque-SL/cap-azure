@@ -1,0 +1,45 @@
+@startuml diagrama_classes_projeto
+title CDU-027 - Classes de projeto
+
+skinparam classAttributeIconSize 0
+hide empty members
+
+class "turma.html\n(modal Sair da turma)" as Tela <<boundary>>
+
+class "turmas.views" as Views <<control>> {
+    +sair_turma(request, id)
+}
+
+class Turma <<entity>> {
+    {field} +nome: CharField(100)
+    {field} +codigo: CharField(6)
+}
+
+class MembroDeTurma <<entity>> {
+    {field} +eh_admin: BooleanField
+    {field} +numero_paleta: PositiveIntegerField
+}
+
+class Calendario <<entity>> {
+    {field} +nome: CharField(100)
+}
+
+class MembroDeCalendario <<entity>> {
+    {field} +eh_admin: BooleanField
+    {field} +numero_paleta: PositiveIntegerField
+}
+
+class Usuario <<entity>>
+
+Tela ..> Views : sair_turma()
+Views ..> MembroDeCalendario : delete()
+Views ..> MembroDeTurma : delete()
+Views ..> Turma : delete()
+
+Turma "1" -- "0..*" MembroDeTurma
+Usuario "1" -- "0..*" MembroDeTurma
+Turma "0..1" -- "0..*" Calendario : calendarios
+Calendario "1" -- "0..*" MembroDeCalendario
+Usuario "1" -- "0..*" MembroDeCalendario
+
+@enduml

@@ -1,0 +1,46 @@
+@startuml diagrama_classes_projeto
+title CDU-028 - Classes de projeto
+
+skinparam classAttributeIconSize 0
+hide empty members
+
+class "turma.html (aba Calendários)\ncalendario.html\n(modais Sair do calendário)" as Tela <<boundary>>
+
+class "turmas.views" as Views <<control>> {
+    +sair_calendario_turma(request, turma_id, calendario_id)
+    +entrar_calendario_turma(request, turma_id, calendario_id)
+    -obter_calendario_da_turma(request, turma_id, calendario_id)
+}
+
+class Turma <<entity>> {
+    {field} +nome: CharField(100)
+}
+
+class MembroDeTurma <<entity>> {
+    {field} +eh_admin: BooleanField
+    {field} +numero_paleta: PositiveIntegerField
+}
+
+class Calendario <<entity>> {
+    {field} +nome: CharField(100)
+}
+
+class MembroDeCalendario <<entity>> {
+    {field} +eh_admin: BooleanField
+    {field} +numero_paleta: PositiveIntegerField
+}
+
+class Usuario <<entity>>
+
+Tela ..> Views : sair_calendario_turma()\nentrar_calendario_turma()
+Views ..> MembroDeTurma : eh_admin
+Views ..> MembroDeCalendario : delete()\nexists()\nget_or_create()
+Views ..> Calendario : delete()
+
+Turma "1" -- "0..*" MembroDeTurma
+Usuario "1" -- "0..*" MembroDeTurma
+Turma "0..1" -- "0..*" Calendario : calendarios
+Calendario "1" -- "0..*" MembroDeCalendario
+Usuario "1" -- "0..*" MembroDeCalendario
+
+@enduml

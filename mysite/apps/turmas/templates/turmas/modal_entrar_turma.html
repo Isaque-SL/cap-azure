@@ -1,0 +1,62 @@
+{% load static %}
+
+<dialog
+    class="cap-modal modal-entrar-turma"
+    id="modal-entrar-turma"
+    aria-labelledby="modal-entrar-turma-titulo"
+    data-url-buscar="{% url 'buscar_turma' %}"
+    data-url-entrar="{% url 'entrar_turma' %}"
+>
+    <form class="cap-modal__conteudo" id="form-entrar-turma" novalidate>
+        {% csrf_token %}
+
+        <header class="cap-modal__cabecalho">
+            <div>
+                <h2 class="cap-modal__titulo" id="modal-entrar-turma-titulo">Entrar em turma</h2>
+                <p class="cap-modal__subtitulo">Digite o código da turma para procurá-la.</p>
+            </div>
+            <button type="button" class="cap-modal__fechar" data-fechar-modal aria-label="Fechar">&times;</button>
+        </header>
+
+        <p class="cap-modal__erro" data-erro role="alert" hidden></p>
+
+        {# Etapa 1: código da turma #}
+        <div class="cap-modal__campo">
+            <label for="entrar-turma-codigo">Código da turma</label>
+            <div class="entrar-turma__busca">
+                <input
+                    id="entrar-turma-codigo"
+                    name="codigo"
+                    type="text"
+                    maxlength="6"
+                    placeholder="Ex.: aB3x9Z"
+                    autocomplete="off"
+                    autocapitalize="off"
+                    spellcheck="false"
+                >
+                <button type="button" class="cap-modal__botao" data-acao="procurar">Procurar</button>
+            </div>
+        </div>
+
+        {# Etapa 2: calendários da turma encontrada #}
+        <section class="entrar-turma__resultado" data-resultado hidden>
+            <h3 class="entrar-turma__nome" data-turma-nome></h3>
+            <p class="entrar-turma__descricao" data-turma-descricao></p>
+
+            <fieldset class="entrar-turma__calendarios">
+                <legend>Calendários que você quer acompanhar</legend>
+                <p class="entrar-turma__vazio" data-sem-calendarios hidden>
+                    Esta turma ainda não tem calendários.
+                </p>
+                <ul data-lista-calendarios></ul>
+            </fieldset>
+        </section>
+
+        <footer class="cap-modal__rodape">
+            <button type="button" class="cap-modal__botao" data-fechar-modal>Cancelar</button>
+            <button type="submit" class="cap-modal__botao cap-modal__botao--principal" data-acao="entrar" hidden>
+                Entrar
+            </button>
+        </footer>
+    </form>
+</dialog>

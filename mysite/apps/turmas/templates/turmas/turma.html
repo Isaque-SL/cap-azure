@@ -1,0 +1,326 @@
+
+{% extends 'core/base.html' %}
+{% load static %}
+{% block title %}{{ turma.nome }}{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'turmas/css/turma.css' %}">
+    <link rel="stylesheet" href="{% static 'turmas/css/modal_atualizar_turma.css' %}">
+    <link rel="stylesheet" href="{% static 'turmas/css/modal_excluir_turma.css' %}">
+    <link rel="stylesheet" href="{% static 'turmas/css/calendarios_turma.css' %}">
+    <link rel="stylesheet" href="{% static 'core/css/painel_membros.css' %}">
+    <link rel="stylesheet" href="{% static 'core/css/grade_eventos.css' %}">
+    <link rel="stylesheet" href="{% static 'eventos/css/modal_criar_evento.css' %}">
+    <link rel="stylesheet" href="{% static 'core/css/banner.css' %}">
+    <link rel="stylesheet" href="{% static 'core/css/pagina_banner.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="pagina-banner paleta-{{ turma.paleta }}">
+    <header class="banner">
+        <div class="banner__acoes">
+            {% if usuario_eh_admin %}
+                <button
+                    class="icone banner__acao"
+                    type="button"
+                    data-abrir-modal="modal-atualizar-turma"
+                    aria-label="Atualizar turma"
+                >
+                    <span class="material-symbols-outlined">edit</span>
+                </button>
+
+                <button
+                    class="icone banner__acao"
+                    type="button"
+                    data-abrir-modal="modal-excluir-turma"
+                    aria-label="Apagar turma"
+                >
+                    <span class="material-symbols-outlined">delete</span>
+                </button>
+            {% endif %}
+
+            <button
+                class="icone banner__acao"
+                type="button"
+                data-abrir-modal="modal-sair-turma"
+                aria-label="Sair da turma"
+                title="Sair da turma"
+            >
+                <span class="material-symbols-outlined">logout</span>
+            </button>
+        </div>
+
+        <h1 class="banner__titulo">{{ turma.nome }}</h1>
+
+        <div class="banner__rodape">
+            <ul class="submenu paleta-{{ turma.paleta }}" role="tablist">
+                <li role="tab" tabindex="0" data-id-painel="painel-eventos">Eventos</li>
+                <li role="tab" tabindex="0" data-id-painel="painel-calendarios">Calendários</li>
+                <li role="tab" tabindex="0" data-id-painel="painel-membros">Membros</li>
+            </ul>
+            <p class="banner__etiqueta" title="Compartilhe este código para outros estudantes entrarem na turma">
+                <span class="banner__rotulo">Código</span> <span class="banner__codigo">{{ turma.codigo }}</span>
+                <button type="button" class="banner__copiar" data-copiar="{{ turma.codigo }}" aria-label="Copiar código da turma">
+                    <span class="material-symbols-outlined">content_copy</span>
+                </button>
+            </p>
+        </div>
+    </header>
+
+    {% if usuario_eh_admin %}
+        <dialog class="modal-excluir-turma" id="modal-excluir-turma">
+            <section class="modal-excluir-turma__conteudo">
+                <button
+                    type="button"
+                    class="modal-excluir-turma__fechar"
+                    data-fechar-modal
+                    aria-label="Fechar"
+                >&times;</button>
+
+                <h2>Excluir turma ?</h2>
+                <p>cofirme a exclusão da turma "{{ turma.nome }}" <br> Essa ação não poderá ser desfeita.</p>
+
+                <form method="POST" action="{% url 'deletar_turma' turma.id %}">
+                    {% csrf_token %}
+                    <div class="modal-excluir-turma__acoes">
+                        <button type="button" data-fechar-modal>Cancelar</button>
+                        <button type="submit" class="modal-excluir-turma__confirmar">Excluir turma</button>
+                    </div>
+                </form>
+            </section>
+        </dialog>
+    {% endif %}
+
+    <dialog class="cap-modal" id="modal-sair-turma" aria-labelledby="modal-sair-turma-titulo">
+        <form class="cap-modal__conteudo" method="post" action="{% url 'sair_turma' turma.id %}">
+            {% csrf_token %}
+            <header class="cap-modal__cabecalho">
+                <h2 class="cap-modal__titulo" id="modal-sair-turma-titulo">Sair da turma?</h2>
+                <button type="button" class="cap-modal__fechar" data-fechar-modal aria-label="Fechar">&times;</button>
+            </header>
+
+            {% if usuario_nao_pode_sair %}
+                <p class="cap-modal__aviso">Você é o único administrador da turma. Promova outro participante a administrador antes de sair.</p>
+
+                <footer class="cap-modal__rodape">
+                    <button type="button" class="cap-modal__botao" data-fechar-modal>Entendi</button>
+                </footer>
+            {% else %}
+                <p>Você deixará de participar de "{{ turma.nome }}" e de todos os calendários dela.</p>
+                {% if usuario_eh_unico_membro %}
+                    <p class="cap-modal__subtitulo">Você é o único participante, então a turma será excluída.</p>
+                {% endif %}
+
+                <footer class="cap-modal__rodape">
+                    <button type="button" class="cap-modal__botao" data-fechar-modal>Cancelar</button>
+                    <button type="submit" class="cap-modal__botao cap-modal__botao--principal">Sair da turma</button>
+                </footer>
+            {% endif %}
+        </form>
+    </dialog>
+
+    {% for message in messages %}
+        <p class="turma-mensagem turma-mensagem--{{ message.tags }}" role="status">
+            {{ message }}
+        </p>
+    {% endfor %}
+
+    {% if usuario_eh_admin %}
+        <section id="painel-calendarios" class="calendarios-turma" aria-labelledby="calendarios-turma-titulo">
+            <div class="calendarios-turma__cabecalho">
+                <h2 id="calendarios-turma-titulo">Calendários da turma</h2>
+                <div class="calendarios-turma__acoes">
+                    {% if calendarios_disponiveis %}
+                        <button type="button" data-abrir-modal="modal-associar-calendario-turma">
+                            Associar calendário
+                        </button>
+                    {% endif %}
+                    {% if turma.calendarios %}
+                        <button
+                            type="button"
+                            class="calendarios-turma__alternar-acoes"
+                            aria-expanded="false"
+                        >Atualizar e excluir</button>
+                    {% endif %}
+                    <button type="button" data-abrir-modal="modal-criar-calendario-turma">
+                        Criar calendário de turma
+                    </button>
+                </div>
+            </div>
+
+            {% if turma.calendarios %}
+                <ul class="lista-calendarios-turma">
+                    {% for calendario in turma.calendarios %}
+                        <li class="calendario-turma-item">
+                            <span class="calendario-turma-item__cor paleta-{{ calendario.paleta }}" aria-hidden="true"></span>
+                            <a
+                                href="{% url 'calendario' calendario.id %}"
+                                class="calendario-turma-item__nome"
+                            >{{ calendario.nome }}</a>
+                            <div
+                                class="calendario-turma-item__acoes"
+                                id="acoes-calendario-{{ calendario.id }}"
+                                hidden
+                            >
+                                <a
+                                    href="{% url 'atualizar_calendario' calendario.id %}"
+                                    class="calendario-turma-item__atualizar"
+                                    aria-label="Atualizar calendário {{ calendario.nome }}"
+                                    title="Atualizar calendário"
+                                >
+                                    <img src="{% static 'turmas/img/icons8-editar.svg' %}" alt="" aria-hidden="true">
+                                </a>
+                                <button
+                                    type="button"
+                                    class="calendario-turma-item__remover"
+                                    data-abrir-modal="modal-remover-calendario-{{ calendario.id }}"
+                                    aria-label="Excluir calendário {{ calendario.nome }}"
+                                    title="Excluir calendário"
+                                >
+                                    <img src="{% static 'turmas/img/icons8-lixeira.svg' %}" alt="" aria-hidden="true">
+                                </button>
+                            </div>
+                            <button
+                                type="button"
+                                class="cap-modal__botao"
+                                disabled
+                                title="Admins da turma participam de todos os calendários dela"
+                            >Sair</button>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            {% if calendarios_disponiveis %}
+                <dialog class="modal-calendario-turma" id="modal-associar-calendario-turma">
+                    <section class="modal-calendario-turma__conteudo">
+                        <button type="button" class="modal-calendario-turma__fechar" data-fechar-modal aria-label="Fechar">&times;</button>
+                        <h2>Associar calendário existente</h2>
+                        <form method="post" action="{% url 'adicionar_calendario' turma.id %}">
+                            {% csrf_token %}
+                            <label for="calendario_id">Calendário</label>
+                            <select id="calendario_id" name="calendario_id" required {% if not calendarios_disponiveis %}disabled{% endif %}>
+                                {% if calendarios_disponiveis %}
+                                    <option value="" selected disabled>Selecione um calendário</option>
+                                    {% for calendario in calendarios_disponiveis %}
+                                        <option value="{{ calendario.id }}">{{ calendario.nome }}</option>
+                                    {% endfor %}
+                                {% else %}
+                                    <option value="" selected disabled>Nenhum calendário disponível</option>
+                                {% endif %}
+                            </select>
+                            <div class="modal-calendario-turma__acoes">
+                                <button type="button" data-fechar-modal>Cancelar</button>
+                                <button type="submit" {% if not calendarios_disponiveis %}disabled{% endif %}>Associar</button>
+                            </div>
+                        </form>
+                    </section>
+                </dialog>
+            {% endif %}
+
+            <dialog class="modal-calendario-turma" id="modal-criar-calendario-turma">
+                <section class="modal-calendario-turma__conteudo">
+                    <button type="button" class="modal-calendario-turma__fechar" data-fechar-modal aria-label="Fechar">&times;</button>
+                    <h2>Criar calendário de turma</h2>
+                    <form method="post" action="{% url 'criar_calendario_turma' turma.id %}">
+                        {% csrf_token %}
+                        <label for="nome_calendario_turma">Nome</label>
+                        <input id="nome_calendario_turma" type="text" name="nome" maxlength="100" required>
+                        <label for="descricao_calendario_turma">Descrição</label>
+                        <textarea id="descricao_calendario_turma" name="descricao" rows="3" maxlength="500"></textarea>
+                        <div class="modal-calendario-turma__acoes">
+                            <button type="button" data-fechar-modal>Cancelar</button>
+                            <button type="submit">Criar calendário</button>
+                        </div>
+                    </form>
+                </section>
+            </dialog>
+
+            {% for calendario in turma.calendarios %}
+                <dialog class="modal-calendario-turma" id="modal-remover-calendario-{{ calendario.id }}">
+                    <section class="modal-calendario-turma__conteudo">
+                        <button type="button" class="modal-calendario-turma__fechar" data-fechar-modal aria-label="Fechar">&times;</button>
+                        <h2>Remover calendário da turma?</h2>
+                        <p>{{ calendario.nome }} e seus eventos serão apagados.</p>
+                        <form method="post" action="{% url 'remover_calendario_turma' turma.id calendario.id %}">
+                            {% csrf_token %}
+                            <div class="modal-calendario-turma__acoes">
+                                <button type="button" data-fechar-modal>Cancelar</button>
+                                <button type="submit">Remover</button>
+                            </div>
+                        </form>
+                    </section>
+                </dialog>
+            {% endfor %}
+        </section>
+    {% else %}
+        <section id="painel-calendarios" class="calendarios-turma calendarios-turma--membro" aria-labelledby="calendarios-turma-titulo">
+            <div class="calendarios-turma__cabecalho">
+                <h2 id="calendarios-turma-titulo">Calendários da turma</h2>
+            </div>
+
+            {% if calendarios_da_turma %}
+                <ul class="lista-calendarios-turma paleta-{{ turma.paleta }}">
+                    {% for calendario in calendarios_da_turma %}
+                        <li class="calendario-turma-item">
+                            <span class="calendario-turma-item__cor paleta-{{ turma.paleta }}" aria-hidden="true"></span>
+                            {% if calendario.participa %}
+                                <a href="{% url 'calendario' calendario.id %}" class="calendario-turma-item__nome">{{ calendario.nome }}</a>
+                                <button type="button" class="cap-modal__botao" data-abrir-modal="modal-sair-calendario-{{ calendario.id }}">Sair</button>
+                            {% else %}
+                                <span class="calendario-turma-item__nome">{{ calendario.nome }}</span>
+                                <form method="post" action="{% url 'entrar_calendario_turma' turma.id calendario.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="cap-modal__botao cap-modal__botao--principal">Entrar</button>
+                                </form>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>Esta turma ainda não tem calendários.</p>
+            {% endif %}
+
+            {% for calendario in calendarios_da_turma %}
+                {% if calendario.participa %}
+                    <dialog class="cap-modal" id="modal-sair-calendario-{{ calendario.id }}">
+                        <form class="cap-modal__conteudo" method="post" action="{% url 'sair_calendario_turma' turma.id calendario.id %}">
+                            {% csrf_token %}
+                            <header class="cap-modal__cabecalho">
+                                <h2 class="cap-modal__titulo">Sair do calendário?</h2>
+                                <button type="button" class="cap-modal__fechar" data-fechar-modal aria-label="Fechar">&times;</button>
+                            </header>
+                            <p>Você deixará de ver os eventos de "{{ calendario.nome }}". Dá para entrar de novo depois.</p>
+                            <footer class="cap-modal__rodape">
+                                <button type="button" class="cap-modal__botao" data-fechar-modal>Cancelar</button>
+                                <button type="submit" class="cap-modal__botao cap-modal__botao--principal">Sair</button>
+                            </footer>
+                        </form>
+                    </dialog>
+                {% endif %}
+            {% endfor %}
+        </section>
+    {% endif %}
+
+    <div id="painel-eventos" class="painel-eventos">
+        {% include 'core/grade_eventos.html' %}
+    </div>
+
+    {% if usuario_eh_admin %}
+        {% include 'turmas/modal_atualizar_turma.html' %}
+    {% endif %}
+
+    {% include 'core/painel_membros.html' %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'turmas/js/modal_atualizar_turma.js' %}" defer></script>
+    <script src="{% static 'turmas/js/modal_calendarios_turma.js' %}" defer></script>
+    <script src="{% static 'turmas/js/modal_participante_turma.js' %}" defer></script>
+    <script src="{% static 'turmas/js/modal_excluir_turma.js' %}" defer></script>
+    <script src="{% static 'core/js/submenu.js' %}" defer></script>
+    <script src="{% static 'core/js/grade_eventos.js' %}" defer></script>
+    <script src="{% static 'core/js/painel_membros.js' %}" defer></script>
+    <script src="{% static 'core/js/banner.js' %}" defer></script>
+{% endblock %}

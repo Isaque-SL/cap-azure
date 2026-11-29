@@ -1,0 +1,26 @@
+@startuml diagrama_interacoes
+title CDU-026 - Entrar em turma
+
+skinparam maxMessageSize 200
+
+actor Estudante
+boundary "Modal\nEntrar em turma" as Tela
+control "turmas.views" as Controle
+entity Turma
+entity MembroDeTurma
+entity MembroDeCalendario
+
+Estudante -> Tela : informa o código da turma
+Tela -> Controle : buscar_turma(codigo)
+Controle -> Turma : filter(codigo)
+Controle -> MembroDeTurma : filter(usuario, turma).exists()
+Controle --> Tela : turma e seus calendários
+Tela --> Estudante : exibe os calendários
+
+Estudante -> Tela : seleciona calendários e entra
+Tela -> Controle : entrar_turma(codigo, calendarios)
+Controle -> MembroDeTurma : get_or_create(usuario, turma, eh_admin=False)
+Controle -> MembroDeCalendario : get_or_create(usuario, calendario)\npara cada calendário escolhido
+Controle --> Estudante : redireciona para a turma
+
+@enduml

@@ -1,0 +1,202 @@
+{# Painel de membros de turma e de calendário. #}
+{# Variáveis: painel_membros, pode_alterar_permissoes, pode_remover_participantes (só turma), turma (só na página da turma). #}
+{% with quantidade_admins=painel_membros.lideres|length %}
+<div id="painel-membros">
+    <h2>{% if turma %}Membros da turma{% else %}Membros do calendário{% endif %}</h2>
+
+    {% if painel_membros.lideres or painel_membros.colegas %}
+        <ul class="lista-membros">
+            {% for membro in painel_membros.lideres %}
+                <li class="membro">
+                    <div class="membro__identidade">
+                        <p class="nome-membro">{{ membro.nome }}</p>
+                        <span aria-hidden="true">|</span>
+                        <span class="papel-membro papel-membro--admin">
+                            {% if turma %}Admin da turma{% else %}Admin do calendário{% endif %}
+                        </span>
+                        <span class="icone-email material-symbols-outlined">mail</span>
+                    </div>
+                    {% if pode_alterar_permissoes %}
+                        <div class="membro__menu-container">
+                            <button
+                                type="button"
+                                class="membro__menu-botao"
+                                aria-haspopup="menu"
+                                aria-expanded="false"
+                                aria-label="Ações para {{ membro.nome }}"
+                            ><span class="material-symbols-outlined" aria-hidden="true">more_vert</span></button>
+                            <ul class="membro__menu" role="menu" hidden>
+                                <li role="none">
+                                    {% if quantidade_admins > 1 %}
+                                        <button
+                                            type="button"
+                                            role="menuitem"
+                                            data-abrir-modal="modal-permissao-participante-{{ membro.usuario_id }}"
+                                        >Remover admin</button>
+                                    {% else %}
+                                        <button
+                                            type="button"
+                                            role="menuitem"
+                                            disabled
+                                            title="Promova outro membro a admin antes de remover a permissão do último admin."
+                                        >Remover admin</button>
+                                    {% endif %}
+                                </li>
+                            </ul>
+                        </div>
+                    {% endif %}
+                </li>
+            {% endfor %}
+            {% for membro in painel_membros.colegas %}
+                <li class="membro">
+                    <div class="membro__identidade">
+                        <p class="nome-membro">{{ membro.nome }}</p>
+                        <span aria-hidden="true">|</span>
+                        <span class="papel-membro">
+                            {% if turma %}Não é admin da turma{% else %}Não é admin do calendário{% endif %}
+                        </span>
+                        <span class="icone-email material-symbols-outlined">mail</span>
+                    </div>
+                    {% if pode_alterar_permissoes and membro.usuario_id != request.user.id %}
+                        <div class="membro__menu-container">
+                            <button
+                                type="button"
+                                class="membro__menu-botao"
+                                aria-haspopup="menu"
+                                aria-expanded="false"
+                                aria-label="Ações para {{ membro.nome }}"
+                            ><span class="material-symbols-outlined" aria-hidden="true">more_vert</span></button>
+                            <ul class="membro__menu" role="menu" hidden>
+                                <li role="none">
+                                    <button
+                                        type="button"
+                                        role="menuitem"
+                                        data-abrir-modal="modal-permissao-participante-{{ membro.usuario_id }}"
+                                    >Promover a admin</button>
+                                </li>
+                                {% if turma and pode_remover_participantes %}
+                                    <li role="none">
+                                        <button
+                                            type="button"
+                                            role="menuitem"
+                                            class="membro__menu-item--perigo"
+                                            data-abrir-modal="modal-remover-participante-{{ membro.usuario_id }}"
+                                        >Remover da turma</button>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+
+        {% if pode_alterar_permissoes %}
+            {# ---------- Confirmação: remover admin ---------- #}
+            {% for membro in painel_membros.lideres %}
+                {% if quantidade_admins > 1 %}
+                    <dialog class="cap-modal" id="modal-permissao-participante-{{ membro.usuario_id }}" aria-labelledby="titulo-permissao-{{ membro.usuario_id }}">
+                        <form
+                            class="cap-modal__conteudo"
+                            method="post"
+                            action="{% if turma %}{% url 'alterar_permissao_participante' turma.id membro.usuario_id %}{% else %}{% url 'alterar_permissao_membro_calendario' calendario.id membro.usuario_id %}{% endif %}"
+                        >
+                            {% csrf_token %}
+                            <input type="hidden" name="eh_admin" value="false">
+                            <input type="hidden" name="next" value="{{ request.path }}">
+                            <header class="cap-modal__cabecalho">
+                                <h3 class="cap-modal__titulo" id="titulo-permissao-{{ membro.usuario_id }}">Remover admin?</h3>
+                                <button type="button" class="cap-modal__fechar" data-fechar-modal aria-label="Fechar">&times;</button>
+                            </header>
+
+                            <p>
+                                {% if membro.usuario_id == request.user.id %}
+                                    Você deixará de ser administrador e voltará a ser participante comum.
+                                {% else %}
+                                    <strong>{{ membro.nome }}</strong> deixará de ser administrador e voltará a ser participante comum.
+                                {% endif %}
+                            </p>
+                            {% if turma or calendario.turma %}
+                                <p class="cap-modal__aviso">
+                                    Atenção: admins da turma são admins de todos os calendários dela. Ao remover a permissão,
+                                    {% if membro.usuario_id == request.user.id %}você deixará{% else %}essa pessoa deixará{% endif %}
+                                    de ser admin da turma <strong>e de todos os calendários da turma</strong>.
+                                </p>
+                            {% endif %}
+                            <p>Você tem certeza de que deseja realizar essa ação?</p>
+
+                            <footer class="cap-modal__rodape">
+                                <button type="button" class="cap-modal__botao" data-fechar-modal>Não</button>
+                                <button type="submit" class="cap-modal__botao cap-modal__botao--principal">Sim</button>
+                            </footer>
+                        </form>
+                    </dialog>
+                {% endif %}
+            {% endfor %}
+
+            {# ---------- Confirmação: promover a admin ---------- #}
+            {% for membro in painel_membros.colegas %}
+                {% if membro.usuario_id != request.user.id %}
+                    <dialog class="cap-modal" id="modal-permissao-participante-{{ membro.usuario_id }}" aria-labelledby="titulo-permissao-{{ membro.usuario_id }}">
+                        <form
+                            class="cap-modal__conteudo"
+                            method="post"
+                            action="{% if turma %}{% url 'alterar_permissao_participante' turma.id membro.usuario_id %}{% else %}{% url 'alterar_permissao_membro_calendario' calendario.id membro.usuario_id %}{% endif %}"
+                        >
+                            {% csrf_token %}
+                            <input type="hidden" name="eh_admin" value="true">
+                            <input type="hidden" name="next" value="{{ request.path }}">
+                            <header class="cap-modal__cabecalho">
+                                <h3 class="cap-modal__titulo" id="titulo-permissao-{{ membro.usuario_id }}">Promover a admin?</h3>
+                                <button type="button" class="cap-modal__fechar" data-fechar-modal aria-label="Fechar">&times;</button>
+                            </header>
+
+                            <p><strong>{{ membro.nome }}</strong> passará a ser administrador.</p>
+                            {% if turma or calendario.turma %}
+                                <p class="cap-modal__aviso">
+                                    Atenção: admins da turma são admins de todos os calendários dela. Essa pessoa será admin da turma
+                                    <strong>e de todos os calendários da turma</strong>.
+                                </p>
+                            {% endif %}
+                            <p>Você tem certeza de que deseja realizar essa ação?</p>
+
+                            <footer class="cap-modal__rodape">
+                                <button type="button" class="cap-modal__botao" data-fechar-modal>Não</button>
+                                <button type="submit" class="cap-modal__botao cap-modal__botao--principal">Sim</button>
+                            </footer>
+                        </form>
+                    </dialog>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+
+        {# ---------- Confirmação: remover da turma ---------- #}
+        {% if turma and pode_remover_participantes %}
+            {% for membro in painel_membros.colegas %}
+                {% if membro.usuario_id != request.user.id %}
+                    <dialog
+                        class="modal-remover-participante"
+                        id="modal-remover-participante-{{ membro.usuario_id }}"
+                    >
+                        <section class="modal-remover-participante__conteudo">
+                            <button type="button" class="modal-remover-participante__fechar" data-fechar-modal aria-label="Fechar">&times;</button>
+                            <h3>Remover participante?</h3>
+                            <p>
+                                Deseja remover <strong>{{ membro.nome }}</strong> da turma?
+                                O acesso dele aos calendários associados será revogado.
+                            </p>
+                            <form method="post" action="{% url 'remover_participante_turma' turma.id membro.usuario_id %}">
+                                {% csrf_token %}
+                                <div class="modal-remover-participante__acoes">
+                                    <button type="button" data-fechar-modal>Cancelar</button>
+                                    <button type="submit" class="modal-remover-participante__confirmar">Remover</button>
+                                </div>
+                            </form>
+                        </section>
+                    </dialog>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+    {% endif %}
+</div>
+{% endwith %}

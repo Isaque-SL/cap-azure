@@ -1,0 +1,78 @@
+/* Estilos específicos do modal "Entrar em turma". O visual base vem de core/css/modal.css. */
+
+.entrar-turma__busca {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.entrar-turma__busca input {
+    flex: 1;
+    min-width: 0;
+}
+
+.entrar-turma__resultado {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-top: 0.25rem;
+    border-top: 1px solid var(--cor-borda);
+}
+
+.entrar-turma__nome {
+    margin-top: 0.75rem;
+    font-size: var(--fonte-lg, 16px);
+    overflow-wrap: anywhere;
+}
+
+.entrar-turma__descricao {
+    font-size: var(--fonte-base, 14px);
+    color: var(--cor-de-fonte-2);
+    overflow-wrap: anywhere;
+}
+
+.entrar-turma__calendarios {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    border: 0;
+}
+
+.entrar-turma__calendarios legend {
+    margin-bottom: 0.4rem;
+    font-size: var(--fonte-base, 14px);
+    font-weight: 600;
+}
+
+.entrar-turma__vazio {
+    font-size: var(--fonte-base, 14px);
+    color: var(--cor-de-fonte-2);
+}
+
+.entrar-turma__calendarios ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.entrar-turma__calendario {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0.6rem;
+    border-radius: var(--raio);
+    cursor: pointer;
+}
+
+.entrar-turma__calendario:hover {
+    background: var(--cor-hover);
+}
+
+.entrar-turma__calendario input {
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+}
+
+.entrar-turma__calendario span {
+    overflow-wrap: anywhere;
+}

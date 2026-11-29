@@ -1,0 +1,175 @@
+/*
+ * Modal base do CAP.
+ *
+ * Uso: <dialog class="cap-modal" id="meu-modal"> ... </dialog>
+ * Estrutura interna padrão (todas as partes são opcionais):
+ *   .cap-modal__conteudo   -> área com padding e rolagem
+ *   .cap-modal__cabecalho  -> título + botão de fechar
+ *   .cap-modal__titulo
+ *   .cap-modal__subtitulo
+ *   .cap-modal__fechar     -> botão "x" (use data-fechar-modal)
+ *   .cap-modal__campo      -> label + input
+ *   .cap-modal__erro       -> mensagem de erro (use o atributo hidden para esconder)
+ *   .cap-modal__rodape     -> botões de ação
+ *   .cap-modal__botao, .cap-modal__botao--principal
+ *
+ * O comportamento (abrir/fechar) está em core/js/modal.js.
+ */
+
+.cap-modal {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(30rem, calc(100% - 2rem));
+    max-height: calc(100vh - 2rem);
+    padding: 0;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-modal);
+    background: var(--cor-de-fundo-1);
+    color: var(--cor-de-fonte-1);
+    box-shadow: var(--sombra-modal);
+    overflow: hidden;
+}
+
+.cap-modal::backdrop {
+    background: rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(2px);
+}
+
+.cap-modal[open] {
+    animation: cap-modal-entrada 0.14s ease-out;
+}
+
+@keyframes cap-modal-entrada {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cap-modal[open] { animation: none; }
+}
+
+.cap-modal [hidden] {
+    display: none !important;
+}
+
+.cap-modal__conteudo {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-height: calc(100vh - 2rem);
+    padding: 1.5rem;
+    overflow-y: auto;
+}
+
+/* ---------- Cabeçalho ---------- */
+.cap-modal__cabecalho {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.cap-modal__titulo {
+    font-size: var(--fonte-xl, 18px);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.cap-modal__subtitulo {
+    margin-top: 0.25rem;
+    font-size: var(--fonte-base, 14px);
+    color: var(--cor-de-fonte-2);
+}
+
+.cap-modal__fechar {
+    margin: -0.4rem -0.5rem 0 0;
+    padding: 0.25rem 0.55rem;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--cor-de-fonte-2);
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.cap-modal__fechar:hover {
+    background: var(--cor-hover);
+    color: var(--cor-de-fonte-1);
+}
+
+/* ---------- Campos ---------- */
+.cap-modal__campo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.cap-modal__campo label {
+    font-size: var(--fonte-base, 14px);
+    font-weight: 600;
+}
+
+.cap-modal__campo input[type="text"],
+.cap-modal__campo textarea {
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--cor-de-fundo-4);
+    border-radius: var(--raio);
+    background: var(--cor-de-fundo-1);
+    color: inherit;
+    font: inherit;
+}
+
+.cap-modal__campo input:focus-visible,
+.cap-modal__campo textarea:focus-visible {
+    outline: 2px solid var(--paleta-media, #4B85FE);
+    outline-offset: 1px;
+}
+
+/* ---------- Mensagens ---------- */
+.cap-modal__erro {
+    padding: 0.6rem 0.75rem;
+    border-radius: var(--raio);
+    background: #FDECEA;
+    color: #9B0F1B;
+    font-size: var(--fonte-base, 14px);
+}
+
+/* ---------- Rodapé e botões ---------- */
+.cap-modal__rodape {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+}
+
+.cap-modal__botao {
+    padding: 0.55rem 1.1rem;
+    border: 1px solid var(--cor-de-fundo-4);
+    border-radius: var(--raio);
+    background: var(--cor-de-fundo-1);
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.cap-modal__botao:hover {
+    background: var(--cor-hover);
+}
+
+.cap-modal__botao--principal {
+    border-color: transparent;
+    background: var(--paleta-media, #4B85FE);
+    color: #fff;
+}
+
+.cap-modal__botao--principal:hover {
+    background: var(--paleta-escura, #204FB5);
+}
+
+.cap-modal__botao:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}

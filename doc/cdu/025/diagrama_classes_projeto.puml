@@ -1,0 +1,49 @@
+@startuml diagrama_classes_projeto
+title CDU-025 - Classes de projeto
+
+skinparam classAttributeIconSize 0
+hide empty members
+
+class "painel_membros.html\n(menu de ações e modal de confirmação)" as Tela <<boundary>>
+
+class "turmas.views" as Views <<control>> {
+    +alterar_permissao_participante(request, turma_id, usuario_id)
+}
+
+class "calendarios.views" as ViewsCalendario <<control>> {
+    +alterar_permissao_membro_calendario(request, id, usuario_id)
+}
+
+class Turma <<entity>> {
+    {field} +nome: CharField(100)
+}
+
+class MembroDeTurma <<entity>> {
+    {field} +eh_admin: BooleanField
+    {field} +numero_paleta: PositiveIntegerField
+}
+
+class Calendario <<entity>> {
+    {field} +nome: CharField(100)
+}
+
+class MembroDeCalendario <<entity>> {
+    {field} +eh_admin: BooleanField
+    {field} +numero_paleta: PositiveIntegerField
+}
+
+class Usuario <<entity>>
+
+Tela ..> Views : alterar_permissao_participante()
+Tela ..> ViewsCalendario : alterar_permissao_membro_calendario()
+ViewsCalendario ..> Views : calendário de turma
+Views ..> MembroDeTurma : save()
+Views ..> MembroDeCalendario : save()\nget_or_create()
+
+Turma "1" -- "0..*" MembroDeTurma
+Usuario "1" -- "0..*" MembroDeTurma
+Turma "0..1" -- "0..*" Calendario : calendarios
+Calendario "1" -- "0..*" MembroDeCalendario
+Usuario "1" -- "0..*" MembroDeCalendario
+
+@enduml

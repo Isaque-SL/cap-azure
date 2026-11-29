@@ -1,0 +1,469 @@
+/* Menu lateral: trilho de turmas (à esquerda) + painel com os calendários. */
+
+.menu-lateral {
+    width: 280px;
+    height: 100%;
+    flex-shrink: 0;
+    display: flex;
+    background-color: var(--cor-de-fundo-2);
+    border-right: 1px solid var(--cor-borda);
+}
+
+/* ------------------------------ TRILHO ------------------------------ */
+
+.trilho {
+    width: 60px;
+    flex-shrink: 0;
+    padding: 14px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    background-color: var(--cor-de-fundo-3);
+}
+
+.trilho__botao,
+.trilho__turma {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: border-radius .15s, background-color .15s, transform .1s;
+}
+
+.trilho__botao {
+    background: transparent;
+    color: var(--cor-de-fonte-2);
+}
+.trilho__botao .material-symbols-outlined {
+    font-size: 22px;
+}
+.trilho__botao:hover {
+    background-color: var(--cor-de-fundo-1);
+    color: var(--cor-de-fonte-1);
+}
+.trilho__botao.ativo {
+    background-color: var(--cor-de-fundo-1);
+    color: var(--cor-de-fonte-1);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
+}
+
+.trilho__divisor {
+    width: 26px;
+    border: 0;
+    border-top: 1px solid var(--cor-de-fundo-4);
+    margin: 2px 0;
+}
+
+.trilho__turmas {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.trilho__turma {
+    background-color: var(--paleta-viva, var(--paleta-media));
+    color: #fff;
+    font: inherit;
+    font-size: var(--fonte-sm, 12px);
+    font-weight: 700;
+    letter-spacing: .02em;
+}
+.trilho__turma:hover {
+    border-radius: 10px;
+    filter: brightness(1.05);
+}
+.trilho__turma:active {
+    transform: translateY(1px);
+}
+/* Indicador da turma escolhida, como no Discord. */
+.trilho__turma::before {
+    content: "";
+    position: absolute;
+    left: -11px;
+    top: 50%;
+    width: 4px;
+    height: 0;
+    border-radius: 0 4px 4px 0;
+    background-color: var(--cor-de-fonte-1);
+    transform: translateY(-50%);
+    transition: height .15s;
+}
+.trilho__turma:hover::before {
+    height: 14px;
+}
+.trilho__turma.ativo::before {
+    height: 28px;
+}
+.trilho__turma.ativo {
+    border-radius: 10px;
+}
+
+.trilho__botao:focus-visible,
+.trilho__turma:focus-visible {
+    outline: 2px solid var(--cor-de-fonte-1);
+    outline-offset: 2px;
+}
+
+.trilho__sair {
+    margin-top: auto;
+    color: #C4332F;
+}
+.trilho__sair:hover {
+    color: #C4332F;
+}
+
+/* ------------------------------ PAINEL ------------------------------ */
+
+.menu-lateral__painel {
+    flex: none;
+    width: 219px;
+    min-width: 0;
+    padding: 14px 2px 14px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.menu-lateral__logo {
+    padding: 2px 6px;
+}
+.menu-lateral .logo {
+    height: 26px;
+}
+
+.menu-lateral__secao {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 6px 4px;
+    font-size: var(--fonte-xs, 11px);
+    font-weight: 600;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--cor-de-fonte-2);
+}
+.menu-lateral__acao-secao {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+}
+.menu-lateral__acao-secao .material-symbols-outlined {
+    font-size: 18px;
+}
+.menu-lateral__acao-secao:hover {
+    background-color: var(--cor-hover);
+    color: var(--cor-de-fonte-1);
+}
+
+.menu-lateral__vazio {
+    padding: 4px 6px;
+    font-size: var(--fonte-md, 13px);
+    color: var(--cor-de-fonte-2);
+}
+
+/* Recolher o menu: o painel desliza para fora e esmaece, e só o trilho fica. */
+.menu-lateral {
+    overflow: hidden;
+}
+.menu-lateral--animavel {
+    transition: width .28s cubic-bezier(.2, .8, .3, 1);
+}
+.menu-lateral--recolhido {
+    width: 61px;
+}
+.menu-lateral--recolhido .menu-lateral__painel {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+.menu-lateral--animavel .menu-lateral__painel {
+    transition: opacity .2s ease, visibility 0s;
+}
+.menu-lateral--animavel.menu-lateral--recolhido .menu-lateral__painel {
+    transition: opacity .15s ease, visibility 0s linear .15s;
+}
+@media (prefers-reduced-motion: reduce) {
+    .menu-lateral--animavel,
+    .menu-lateral--animavel .menu-lateral__painel,
+    .menu-lateral--animavel.menu-lateral--recolhido .menu-lateral__painel {
+        transition: none;
+    }
+}
+.trilho__alternar {
+    cursor: pointer;
+}
+
+.painel-turma {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.painel-turmas {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.painel-turma__calendarios {
+    padding-left: 30px;
+}
+.painel-turma__titulo {
+    height: 36px;
+}
+.painel-turma__titulo .texto-menu {
+    font-weight: 700;
+}
+
+/* ------------------------------ ITENS ------------------------------ */
+
+.item-menu {
+    width: 100%;
+    height: 30px;
+    padding: 0 6px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--fonte-base, 14px);
+    transition: background-color 20ms ease-in;
+}
+.item-menu > :not(.texto-menu) {
+    flex-shrink: 0;
+}
+/* Caixas de seleção coloridas: marcada mostra os eventos, desmarcada oculta. */
+.item-menu .botao-menu {
+    position: relative;
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background-color: transparent;
+    box-shadow: inset 0 0 0 2px var(--paleta-viva, var(--paleta-media));
+    cursor: pointer;
+    transition: background-color .15s, box-shadow .15s;
+}
+.item-menu .botao-menu.preenchida {
+    background-color: var(--paleta-viva, var(--paleta-media));
+}
+/* O visto aparece desenhando uma "perna" curta e uma longa, com um pequeno salto. */
+.item-menu .botao-menu:not(.caixa--sigla)::after {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 2px;
+    width: 4px;
+    height: 8px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg) scale(0);
+    transition: transform .15s ease-out;
+}
+.item-menu .botao-menu.preenchida:not(.caixa--sigla)::after {
+    transform: rotate(45deg) scale(1);
+}
+/* Caixa da turma: a sigla faz o papel do visto (colorida quando oculta, em branco quando marcada). */
+.item-menu .botao-menu.caixa--sigla {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    color: var(--paleta-viva, var(--paleta-media));
+    font: inherit;
+    font-size: var(--fonte-xs, 11px);
+    font-weight: 700;
+    letter-spacing: .02em;
+    line-height: 26px;
+    text-align: center;
+    white-space: nowrap;
+    transition: background-color .15s, box-shadow .15s, color .15s;
+}
+.item-menu .botao-menu.caixa--sigla.preenchida {
+    color: #fff;
+}
+.item-menu .botao-menu.caixa--animar {
+    animation: salto-caixa .22s ease-out;
+}
+@keyframes salto-caixa {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.25); }
+    100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .item-menu .botao-menu,
+    .item-menu .botao-menu::after {
+        transition: none;
+    }
+    .item-menu .botao-menu.caixa--animar {
+        animation: none;
+    }
+}
+.item-menu > .texto-menu {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+/* Hover e clique no estilo do Notion: cinza translúcido, sem mudar o texto. */
+.item-menu:hover {
+    background-color: var(--cor-hover);
+    cursor: pointer;
+}
+.item-menu:active {
+    background-color: var(--cor-pressionado);
+}
+.item-menu.ativo {
+    background-color: var(--cor-hover);
+    font-weight: 600;
+}
+
+.trilho__rotulo {
+    position: fixed;
+    z-index: 1000;
+    transform: translateY(-50%);
+    padding: 6px 10px;
+    border-radius: 6px;
+    background-color: var(--cor-de-fonte-1);
+    color: var(--cor-de-fundo-1);
+    font-size: var(--fonte-sm, 12px);
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+}
+.trilho__rotulo[hidden] {
+    display: none;
+}
+
+/* Área clicável das caixas de seleção: bem maior que o desenho, para não abrir o calendário sem querer. */
+.item-menu .botao-menu::before {
+    content: "";
+    position: absolute;
+    top: -9px;
+    bottom: -9px;
+    left: -10px;
+    right: -12px;
+}
+.item-menu .botao-menu.caixa--sigla::before {
+    top: -6px;
+    bottom: -6px;
+}
+
+/* Barra de rolagem do painel: largura fixa (não muda no hover), polegar arredondado e só a cor varia. */
+.menu-lateral__painel::-webkit-scrollbar {
+    width: 12px;
+}
+.menu-lateral__painel::-webkit-scrollbar-track {
+    background: transparent;
+}
+.menu-lateral__painel::-webkit-scrollbar-thumb {
+    border: 4px solid transparent;
+    border-radius: 999px;
+    background-clip: padding-box;
+    background-color: rgba(55, 53, 47, 0.16);
+}
+.menu-lateral__painel:hover::-webkit-scrollbar-thumb {
+    background-color: rgba(55, 53, 47, 0.3);
+}
+.menu-lateral__painel::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(55, 53, 47, 0.5);
+}
+@supports not selector(::-webkit-scrollbar) {
+    .menu-lateral__painel {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(55, 53, 47, 0.3) transparent;
+    }
+}
+
+/* ------------------------------ TELAS PEQUENAS ------------------------------ */
+/*
+ * Celular e tablet: o trilho fica sempre à vista (61px) e o painel vira uma gaveta que abre por cima
+ * do conteúdo, com um fundo escurecido atrás. O botão de recolher passa a abrir e fechar a gaveta.
+ */
+.menu-lateral__fundo {
+    display: none;
+}
+
+@media (max-width: 900px) {
+    .menu-lateral,
+    .menu-lateral--recolhido {
+        position: relative;
+        z-index: 9; /* abaixo dos modais antigos (z-index 10), acima do conteúdo */
+        width: 61px;
+        overflow: visible;
+    }
+
+    .menu-lateral__painel {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 61px;
+        z-index: 2;
+        width: min(280px, calc(100vw - 61px - 32px));
+        padding: 14px 6px 14px 10px;
+        background-color: var(--cor-de-fundo-2);
+        border-right: 1px solid var(--cor-borda);
+        box-shadow: 8px 0 24px rgba(0, 0, 0, .12);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateX(-16px);
+        transition: opacity .18s ease, transform .22s cubic-bezier(.2, .8, .3, 1), visibility 0s linear .22s;
+    }
+    .menu-lateral--gaveta-aberta .menu-lateral__painel {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: none;
+        transition: opacity .18s ease, transform .22s cubic-bezier(.2, .8, .3, 1), visibility 0s;
+    }
+
+    .menu-lateral__fundo {
+        display: block;
+        position: fixed;
+        inset: 0 0 0 61px;
+        z-index: 1;
+        background-color: rgba(15, 15, 15, .32);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity .2s ease, visibility 0s linear .2s;
+    }
+    .menu-lateral--gaveta-aberta .menu-lateral__fundo {
+        opacity: 1;
+        visibility: visible;
+        transition: opacity .2s ease, visibility 0s;
+    }
+
+    /* Itens maiores para o toque. */
+    .item-menu {
+        height: 36px;
+    }
+    .painel-turma__titulo {
+        height: 40px;
+    }
+}
+
+@media (max-width: 900px) and (prefers-reduced-motion: reduce) {
+    .menu-lateral__painel,
+    .menu-lateral--gaveta-aberta .menu-lateral__painel,
+    .menu-lateral__fundo,
+    .menu-lateral--gaveta-aberta .menu-lateral__fundo {
+        transition: none;
+    }
+}
+
+/* No toque não existe "passar o mouse": o rótulo ficaria preso na tela depois do toque. */
+@media (hover: none) {
+    .trilho__rotulo {
+        display: none;
+    }
+}
